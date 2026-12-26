@@ -76,10 +76,10 @@ public class EGateHandler extends BaseBridgeHandler {
 
     private volatile boolean disposed;
 
-    private @Nullable Socket socket;
-    private @Nullable BufferedReader reader;
-    private @Nullable OutputStream outputStream;
-    private @Nullable Thread readerThread;
+    private volatile @Nullable Socket socket;
+    private volatile @Nullable BufferedReader reader;
+    private volatile @Nullable OutputStream outputStream;
+    private volatile @Nullable Thread readerThread;
 
     public EGateHandler(Bridge bridge) {
         super(bridge);
@@ -96,7 +96,7 @@ public class EGateHandler extends BaseBridgeHandler {
         this.disposed = false;
 
         if (cfg.ipAddress.isBlank()) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR, "ipAddress must not be empty");
+            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR, "ipAddress must not be empty");
             return;
         }
 
@@ -127,7 +127,7 @@ public class EGateHandler extends BaseBridgeHandler {
             startReaderThread();
         } catch (IOException e) {
             logger.debug("Could not connect to eGate {}:{} - {}", config.ipAddress, config.port, e.getMessage());
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR, e.getMessage());
+            updateStatus(ThingStatusDetail.COMMUNICATION_ERROR, String.valueOf(e.getMessage()));
             scheduleReconnect();
         }
     }
@@ -141,6 +141,11 @@ public class EGateHandler extends BaseBridgeHandler {
     }
 
     private void closeQuietly() {
+        Thread localReaderThread = this.readerThread;
+        if (localReaderThread != null) {
+            localReaderThread.interrupt();
+        }
+        this.readerThread = null;
         Socket localSocket = this.socket;
         if (localSocket != null) {
             try {
@@ -265,7 +270,7 @@ public class EGateHandler extends BaseBridgeHandler {
                 localOutputStream.flush();
             } catch (IOException e) {
                 logger.debug("Failed to send '{}' to eGate {}: {}", message.trim(), config.ipAddress, e.getMessage());
-                updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR, e.getMessage());
+                updateStatus(ThingStatusDetail.COMMUNICATION_ERROR, String.valueOf(e.getMessage()));
                 scheduleReconnect();
             }
         }
@@ -287,17 +292,20 @@ public class EGateHandler extends BaseBridgeHandler {
         if (localReader == null) {
             return;
         }
+        String problem = "Connection closed by eGate";
         try {
             String line;
             while (!disposed && (line = localReader.readLine()) != null) {
                 processIncomingLine(line);
             }
         } catch (IOException e) {
-            if (!disposed) {
-                logger.debug("Connection to eGate {} lost: {}", config.ipAddress, e.getMessage());
-                updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR, e.getMessage());
-                scheduleReconnect();
-            }
+            problem = String.valueOf(e.getMessage());
+        }
+        // only react if this is still the current connection (an old reader must not tear down a newer one)
+        if (!disposed && this.reader == localReader) {
+            logger.debug("Connection to eGate {} lost: {}", config.ipAddress, problem);
+            updateStatus(ThingStatusDetail.COMMUNICATION_ERROR, problem);
+            scheduleReconnect();
         }
     }
 

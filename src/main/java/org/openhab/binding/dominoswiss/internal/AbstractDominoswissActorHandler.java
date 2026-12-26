@@ -16,6 +16,8 @@ import static org.openhab.binding.dominoswiss.internal.DominoswissBindingConstan
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
+import org.openhab.core.library.types.StopMoveType;
+import org.openhab.core.library.types.UpDownType;
 import org.openhab.core.thing.Bridge;
 import org.openhab.core.thing.ChannelUID;
 import org.openhab.core.thing.Thing;
@@ -27,8 +29,6 @@ import org.openhab.core.thing.binding.BaseThingHandler;
 import org.openhab.core.thing.binding.ThingHandler;
 import org.openhab.core.types.Command;
 import org.openhab.core.types.RefreshType;
-import org.openhab.core.types.StopMoveType;
-import org.openhab.core.types.UpDownType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -85,19 +85,19 @@ public abstract class AbstractDominoswissActorHandler extends BaseThingHandler i
     public void initialize() {
         String configuredId = readIdFromConfig();
         if (configuredId.isBlank()) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR, "id must not be empty");
+            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR, "id must not be empty");
             return;
         }
         this.id = configuredId;
 
         Bridge bridge = getBridge();
         if (bridge == null) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_UNINITIALIZED, "No eGate bridge configured");
+            updateStatus(ThingStatusDetail.BRIDGE_UNINITIALIZED, "No eGate bridge configured");
             return;
         }
         ThingHandler handler = bridge.getHandler();
         if (!(handler instanceof EGateHandler)) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_UNINITIALIZED, "eGate bridge not initialized");
+            updateStatus(ThingStatusDetail.BRIDGE_UNINITIALIZED, "eGate bridge not initialized");
             return;
         }
         EGateHandler localEGateHandler = (EGateHandler) handler;
@@ -108,7 +108,7 @@ public abstract class AbstractDominoswissActorHandler extends BaseThingHandler i
         if (bridgeStatus == ThingStatus.ONLINE) {
             updateStatus(ThingStatus.ONLINE);
         } else {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_OFFLINE);
+            updateStatus(ThingStatusDetail.BRIDGE_OFFLINE);
         }
     }
 
@@ -117,7 +117,7 @@ public abstract class AbstractDominoswissActorHandler extends BaseThingHandler i
         if (bridgeStatusInfo.getStatus() == ThingStatus.ONLINE) {
             updateStatus(ThingStatus.ONLINE);
         } else {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_OFFLINE);
+            updateStatus(ThingStatusDetail.BRIDGE_OFFLINE);
         }
     }
 
@@ -139,7 +139,7 @@ public abstract class AbstractDominoswissActorHandler extends BaseThingHandler i
         }
         EGateHandler handler = this.eGateHandler;
         if (handler == null) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_UNINITIALIZED, "eGate not available");
+            updateStatus(ThingStatusDetail.BRIDGE_UNINITIALIZED, "eGate not available");
             logger.debug("{} has no eGate configured, ignoring command {} on channel {}", getThing().getUID(),
                     command, channelUID.getId());
             return;

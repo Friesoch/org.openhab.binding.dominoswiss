@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <thing:thing-descriptions bindingId="dominoswiss"
-	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:thing="https://openhab.org/schemas/thing-description/v1.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:thing="https://openhab.org/schemas/thing-description/v1.0.0"
 	xsi:schemaLocation="https://openhab.org/schemas/thing-description/v1.0.0 https://openhab.org/schemas/thing-description-1.0.0.xsd">
 
 	<!-- eGate Bridge -->
 	<bridge-type id="egate">
 		<label>Dominoswiss eGate</label>
 		<description>The eGate is the gateway which sends the commands to the connected rollershutters and reports
-			telegrams (e.g. from handheld transmitters) received over radio.</description>
+			telegrams
+			(e.g. from handheld transmitters) received over radio.</description>
 		<semantic-equipment-tag>NetworkAppliance</semantic-equipment-tag>
 
 		<channels>
@@ -36,7 +38,8 @@
 
 		<label>Blind</label>
 		<description>Represents one rollershutter that can be controlled via the eGate, and that reports handheld
-			transmitter (Handsender) events for its id.</description>
+			transmitter
+			(Handsender) events for its id.</description>
 		<semantic-equipment-tag>Blinds</semantic-equipment-tag>
 
 		<channels>
@@ -56,7 +59,8 @@
 			<parameter name="id" type="text" required="true">
 				<label>Id</label>
 				<description>The storage place ("Speicherplatz") on the eGate that identifies this blind. Used both to
-					send commands and to correlate incoming handheld transmitter (Handsender) events back to this
+					send commands
+					and to correlate incoming handheld transmitter (Handsender) events back to this
 					thing.</description>
 			</parameter>
 		</config-description>
@@ -70,8 +74,10 @@
 
 		<label>Group</label>
 		<description>Represents a Dominoswiss group-address that addresses several blinds at once on the RF level.
-			Whenever this group receives a handheld transmitter (Handsender) event, the very same event is also
-			applied to each of its configured member blinds.</description>
+			Whenever
+			this group receives a handheld transmitter (Handsender) event, the very same event is also
+			applied to each of its
+			configured member blinds.</description>
 		<semantic-equipment-tag>Blinds</semantic-equipment-tag>
 
 		<channels>
@@ -91,20 +97,22 @@
 			<parameter name="id" type="text" required="true">
 				<label>Id</label>
 				<description>The storage place ("Speicherplatz") on the eGate that identifies this group. Used both to
-					send commands and to correlate incoming handheld transmitter (Handsender) events back to this
+					send commands
+					and to correlate incoming handheld transmitter (Handsender) events back to this
 					thing.</description>
 			</parameter>
 			<parameter name="members" type="text" required="false">
 				<label>Member Ids</label>
 				<description>Comma-separated list of the ids ("Speicherplatz") of the individual blind things that
-					belong to this group. Every event received for this group is additionally applied to each of
+					belong to this
+					group. Every event received for this group is additionally applied to each of
 					these member blinds.</description>
 			</parameter>
 		</config-description>
 	</thing-type>
 
 	<!-- ============================== -->
-	<!-- Channel types (shared)          -->
+	<!-- Channel types (shared) -->
 	<!-- ============================== -->
 
 	<channel-type id="getconfig">
@@ -168,7 +176,8 @@
 		<item-type>Rollershutter</item-type>
 		<label>Shutter</label>
 		<description>Handles up/down/stop commands for the blind. Also mirrors a rough (approximate, non-absolute)
-			up/down state whenever a handheld transmitter operates this blind.</description>
+			up/down
+			state whenever a handheld transmitter operates this blind.</description>
 		<tags>
 			<point>Control</point>
 			<property>OpenLevel</property>
@@ -209,7 +218,8 @@
 		<kind>trigger</kind>
 		<label>Handheld Transmitter Event</label>
 		<description>Fires whenever the eGate reports that a physical handheld transmitter (Handsender) learned onto
-			this id (or, for a group, this group-id) was operated.</description>
+			this id
+			(or, for a group, this group-id) was operated.</description>
 		<event>
 			<options>
 				<option value="PULSE_UP">Pulse Up</option>
