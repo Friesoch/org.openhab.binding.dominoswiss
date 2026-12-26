@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2010-2021 Contributors to the openHAB project
+ * Copyright (c) 2010-2026 Contributors to the openHAB project
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information.
@@ -20,10 +20,13 @@ import org.eclipse.jdt.annotation.NonNullByDefault;
  * @author Frieso Aeschbacher - Initial contribution
  */
 @NonNullByDefault
-public class blindConfig {
+public class BlindConfig {
 
-    /*
-     * The ID of that blind
+    /**
+     * The storage place ("Speicherplatz") on the eGate that identifies this blind.
+     * This id is used both to send commands (FssTransmit) and to correlate incoming
+     * FssReceive telegrams (e.g. triggered by a handheld transmitter learned onto the
+     * very same storage place) back to this thing.
      */
     public String id = "";
 }

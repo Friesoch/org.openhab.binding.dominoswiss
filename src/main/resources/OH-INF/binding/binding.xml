@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<binding:binding id="dominoswiss" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xmlns:binding="https://openhab.org/schemas/binding/v1.0.0"
+<binding:binding id="dominoswiss"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:binding="https://openhab.org/schemas/binding/v1.0.0"
 	xsi:schemaLocation="https://openhab.org/schemas/binding/v1.0.0 https://openhab.org/schemas/binding-1.0.0.xsd">
 
 	<name>Dominoswiss Binding</name>
-	<description>The Dominoswiss Binding interacts with the Dominoswiss eGate G1 Gateway to control blinds</description>
+	<description>This binding allows the control of rollershutters, using an eGate as gateway and Dominoswiss radio
+		receivers, and reports events from handheld transmitters (Handsender) back into openHAB.</description>
+	<author>Frieso Aeschbacher</author>
+
 </binding:binding>

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2010-2021 Contributors to the openHAB project
+ * Copyright (c) 2010-2026 Contributors to the openHAB project
  *
  * See the NOTICE file(s) distributed with this work for additional
  * information.
@@ -15,24 +15,20 @@ package org.openhab.binding.dominoswiss.internal;
 import org.eclipse.jdt.annotation.NonNullByDefault;
 
 /**
- * The {@link DominoswissConfiguration} class contains fields mapping thing configuration parameters.
+ * Configuration of the eGate bridge thing.
  *
  * @author Frieso Aeschbacher - Initial contribution
  */
 @NonNullByDefault
-public class dominoswissConfiguration {
+public class DominoswissConfiguration {
 
     /**
-     * Server ip address
+     * The IP address or hostname of the Dominoswiss eGate.
      */
-    public String ipAddress = "localhost";
+    public String ipAddress = "";
+
     /**
-     * Server web port for REST calls
+     * The TCP port of the Dominoswiss eGate network interface (default 1318).
      */
     public int port = 1318;
-
-    /**
-     * Language for TTS
-     */
-    public String language = "EN";
 }

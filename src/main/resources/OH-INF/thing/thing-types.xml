@@ -1,31 +1,44 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <thing:thing-descriptions bindingId="dominoswiss"
-	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xmlns:thing="https://openhab.org/schemas/thing-description/v1.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:thing="https://openhab.org/schemas/thing-description/v1.0.0"
 	xsi:schemaLocation="https://openhab.org/schemas/thing-description/v1.0.0 https://openhab.org/schemas/thing-description-1.0.0.xsd">
+
+	<!-- eGate Bridge -->
 	<bridge-type id="egate">
-		<label>Dominoswiss EGate Server</label>
-		<description>This is a Dominoswiss EGate Server instance.</description>
+		<label>Dominoswiss eGate</label>
+		<description>The eGate is the gateway which sends the commands to the connected rollershutters and reports
+			telegrams (e.g. from handheld transmitters) received over radio.</description>
+		<semantic-equipment-tag>NetworkAppliance</semantic-equipment-tag>
+
+		<channels>
+			<channel id="getconfig" typeId="getconfig"/>
+		</channels>
+
 		<config-description>
 			<parameter name="ipAddress" type="text" required="true">
-				<label>IP or Host Name</label>
+				<label>IP Address</label>
+				<description>The IP address or hostname of the Dominoswiss eGate.</description>
 				<context>network-address</context>
-				<description>The IP or host name of the Dominoswiss EGate Server (192.168.1.100, localhost)</description>
 			</parameter>
-			<parameter name="port" type="integer" required="true" min="1" max="65335">
-				<label>Web Port</label>
-				<description>Port interface of the Dominoswiss EGate Server, default 1318</description>
+			<parameter name="port" type="integer" required="true" min="1" max="65535">
+				<label>Port</label>
+				<description>The TCP port of the Dominoswiss eGate network interface.</description>
 				<default>1318</default>
 			</parameter>
 		</config-description>
 	</bridge-type>
 
+	<!-- Single blind -->
 	<thing-type id="blind">
 		<supported-bridge-type-refs>
 			<bridge-type-ref id="egate"/>
 		</supported-bridge-type-refs>
-		<label>Blinds controlled by Dominoswiss</label>
-		<description>Provides various control commands for Dominoswiss receivers</description>
+
+		<label>Blind</label>
+		<description>Represents one rollershutter that can be controlled via the eGate, and that reports handheld
+			transmitter (Handsender) events for its id.</description>
+		<semantic-equipment-tag>Blinds</semantic-equipment-tag>
+
 		<channels>
 			<channel id="pulseUp" typeId="pulseUp"/>
 			<channel id="pulseDown" typeId="pulseDown"/>
@@ -36,79 +49,177 @@
 			<channel id="shutterTilt" typeId="shutterTilt"/>
 			<channel id="tiltUp" typeId="tiltUp"/>
 			<channel id="tiltDown" typeId="tiltDown"/>
+			<channel id="handheldTransmitterEvent" typeId="handheldTransmitterEvent"/>
 		</channels>
-		<properties>
-			<property name="vendor">Dominoswiss</property>
-		</properties>
+
 		<config-description>
 			<parameter name="id" type="text" required="true">
-				<label>ID Address</label>
-				<description>Blinds are identified by their ID address</description>
+				<label>Id</label>
+				<description>The storage place ("Speicherplatz") on the eGate that identifies this blind. Used both to
+					send commands and to correlate incoming handheld transmitter (Handsender) events back to this
+					thing.</description>
 			</parameter>
 		</config-description>
 	</thing-type>
 
-	<channel-type id="pulseUp">
-		<item-type>Number</item-type>
-		<label>Pulse Up</label>
-		<description>Send one pulse up</description>
+	<!-- Group of blinds (Dominoswiss group-address) -->
+	<thing-type id="group">
+		<supported-bridge-type-refs>
+			<bridge-type-ref id="egate"/>
+		</supported-bridge-type-refs>
+
+		<label>Group</label>
+		<description>Represents a Dominoswiss group-address that addresses several blinds at once on the RF level.
+			Whenever this group receives a handheld transmitter (Handsender) event, the very same event is also
+			applied to each of its configured member blinds.</description>
+		<semantic-equipment-tag>Blinds</semantic-equipment-tag>
+
+		<channels>
+			<channel id="pulseUp" typeId="pulseUp"/>
+			<channel id="pulseDown" typeId="pulseDown"/>
+			<channel id="continuousUp" typeId="continuousUp"/>
+			<channel id="continuousDown" typeId="continuousDown"/>
+			<channel id="stop" typeId="stop"/>
+			<channel id="shutter" typeId="shutter"/>
+			<channel id="shutterTilt" typeId="shutterTilt"/>
+			<channel id="tiltUp" typeId="tiltUp"/>
+			<channel id="tiltDown" typeId="tiltDown"/>
+			<channel id="handheldTransmitterEvent" typeId="handheldTransmitterEvent"/>
+		</channels>
+
+		<config-description>
+			<parameter name="id" type="text" required="true">
+				<label>Id</label>
+				<description>The storage place ("Speicherplatz") on the eGate that identifies this group. Used both to
+					send commands and to correlate incoming handheld transmitter (Handsender) events back to this
+					thing.</description>
+			</parameter>
+			<parameter name="members" type="text" required="false">
+				<label>Member Ids</label>
+				<description>Comma-separated list of the ids ("Speicherplatz") of the individual blind things that
+					belong to this group. Every event received for this group is additionally applied to each of
+					these member blinds.</description>
+			</parameter>
+		</config-description>
+	</thing-type>
+
+	<!-- ============================== -->
+	<!-- Channel types (shared)          -->
+	<!-- ============================== -->
+
+	<channel-type id="getconfig">
+		<item-type>String</item-type>
+		<label>Configuration</label>
+		<description>Returns the ip address and port currently configured for this eGate.</description>
 		<state readOnly="true"/>
+	</channel-type>
+
+	<channel-type id="pulseUp">
+		<item-type>Rollershutter</item-type>
+		<label>Pulse Up</label>
+		<description>Sends one pulse up to this blind.</description>
+		<tags>
+			<point>Control</point>
+			<property>OpenLevel</property>
+		</tags>
 	</channel-type>
 
 	<channel-type id="pulseDown">
-		<item-type>Number</item-type>
+		<item-type>Rollershutter</item-type>
 		<label>Pulse Down</label>
-		<description>Send one pulse down</description>
-		<state readOnly="true"/>
+		<description>Sends one pulse down to this blind.</description>
+		<tags>
+			<point>Control</point>
+			<property>OpenLevel</property>
+		</tags>
 	</channel-type>
 
 	<channel-type id="continuousUp">
-		<item-type>Number</item-type>
+		<item-type>Rollershutter</item-type>
 		<label>Continuous Up</label>
-		<description>Send continuous up command to blind</description>
-		<state readOnly="true"/>
+		<description>Sends a continuous up command. The blind automatically stops as it is fully up.</description>
+		<tags>
+			<point>Control</point>
+			<property>OpenLevel</property>
+		</tags>
 	</channel-type>
 
 	<channel-type id="continuousDown">
-		<item-type>Number</item-type>
+		<item-type>Rollershutter</item-type>
 		<label>Continuous Down</label>
-		<description>Send continuous down command to blind</description>
-		<state readOnly="true"/>
+		<description>Sends a continuous down command. The blind automatically stops as it is fully down.</description>
+		<tags>
+			<point>Control</point>
+			<property>OpenLevel</property>
+		</tags>
 	</channel-type>
 
 	<channel-type id="stop">
-		<item-type>Number</item-type>
+		<item-type>Rollershutter</item-type>
 		<label>Stop</label>
-		<description>Send stop impulse to stop the blinds</description>
-		<state readOnly="true"/>
+		<description>Stops the current movement of the blind immediately.</description>
+		<tags>
+			<point>Control</point>
+			<property>OpenLevel</property>
+		</tags>
 	</channel-type>
 
 	<channel-type id="shutter">
-		<item-type>UpDownType</item-type>
+		<item-type>Rollershutter</item-type>
 		<label>Shutter</label>
-		<description>Handle the commands up/down/stop </description>
-		<state readOnly="true"/>
+		<description>Handles up/down/stop commands for the blind. Also mirrors a rough (approximate, non-absolute)
+			up/down state whenever a handheld transmitter operates this blind.</description>
+		<tags>
+			<point>Control</point>
+			<property>OpenLevel</property>
+		</tags>
 	</channel-type>
 
 	<channel-type id="shutterTilt">
-		<item-type>UpDownType</item-type>
-		<label>Shutter tilt up down</label>
-		<description>Handle the commands tiltUp/tiltDown/stop </description>
-		<state readOnly="true"/>
+		<item-type>Rollershutter</item-type>
+		<label>Tilt</label>
+		<description>Same as shutter, but uses pulse-up/pulse-down commands to tilt the blind.</description>
+		<tags>
+			<point>Control</point>
+			<property>Tilt</property>
+		</tags>
 	</channel-type>
 
 	<channel-type id="tiltUp">
-		<item-type>Number</item-type>
+		<item-type>Rollershutter</item-type>
 		<label>Tilt Up</label>
-		<description>Handle the command for 3 tilts up </description>
-		<state readOnly="true"/>
+		<description>Sends 3 pulse-up commands (150ms apart) to tilt the blind.</description>
+		<tags>
+			<point>Control</point>
+			<property>Tilt</property>
+		</tags>
 	</channel-type>
 
 	<channel-type id="tiltDown">
-		<item-type>Number</item-type>
+		<item-type>Rollershutter</item-type>
 		<label>Tilt Down</label>
-		<description>Handle the command for 3 tilts down </description>
-		<state readOnly="true"/>
+		<description>Sends 3 pulse-down commands (150ms apart) to tilt the blind.</description>
+		<tags>
+			<point>Control</point>
+			<property>Tilt</property>
+		</tags>
+	</channel-type>
+
+	<channel-type id="handheldTransmitterEvent" advanced="false">
+		<kind>trigger</kind>
+		<label>Handheld Transmitter Event</label>
+		<description>Fires whenever the eGate reports that a physical handheld transmitter (Handsender) learned onto
+			this id (or, for a group, this group-id) was operated.</description>
+		<event>
+			<options>
+				<option value="PULSE_UP">Pulse Up</option>
+				<option value="PULSE_DOWN">Pulse Down</option>
+				<option value="CONTINUOUS_UP">Continuous Up</option>
+				<option value="CONTINUOUS_DOWN">Continuous Down</option>
+				<option value="STOP">Stop</option>
+				<option value="TOGGLE">Toggle</option>
+			</options>
+		</event>
 	</channel-type>
 
 </thing:thing-descriptions>
