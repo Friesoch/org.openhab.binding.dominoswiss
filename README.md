@@ -74,19 +74,19 @@ The eGate is configured with both an `ipAddress` and a port.
 | ipAddress | none    | Yes      | The IP or host name of the Dominoswiss eGate Server   |
 | port      | 1318    | Yes      | Port interface of the Dominoswiss eGate Server        |
 
-```
+```java
 Bridge dominoswiss:egate:myeGate "My eGate Server" @ "Home" [ ipAddress="localhost", port=5700 ]
 ```
 
 The thing `blind` represents one blind on the eGate. Each blind is represented by an id set on your eGate.
 
-```
+```java
 Thing blind officeBlind "Office" @ "1stFloor" [ id="1"]
 ```
 
 The thing `group` represents a Dominoswiss group-address.
 
-```
+```java
 Thing group officeGroup "Office Group" @ "1stFloor" [ id="50", members="1,2,3"]
 ```
 
@@ -118,7 +118,7 @@ Both the `blind` and the `group` thing have the following channels:
 
 Sample things file:
 
-```
+```java
 Bridge dominoswiss:egate:myeGate "My eGate Server" @ "Home" [ ipAddress="localhost", port="5500" ]
 {
     Thing blind officeBlind "Office" @ "1stFloor" [ id="1"]
@@ -130,14 +130,14 @@ Bridge dominoswiss:egate:myeGate "My eGate Server" @ "Home" [ ipAddress="localho
 
 Sample items file:
 
-```
+```java
 Rollershutter OfficeBlindShutter "Office blind" <rollershutter>  (g_blinds) { channel="dominoswiss:blind:myeGate:officeBlind:shutter"}
 Rollershutter OfficeBlindShutterTilt "Tilt Office" <rollershutter>  (g_blinds_tilt) { channel="dominoswiss:blind:myeGate:officeBlind:shutterTilt"}
 ```
 
 Sample rule reacting to a handheld transmitter event:
 
-```
+```java
 rule "Log handheld transmitter events for the office blind"
 when
     Channel "dominoswiss:blind:myeGate:officeBlind:handheldTransmitterEvent" triggered
@@ -148,7 +148,7 @@ end
 
 Sample sitemap file
 
-```
+```java
 Switch  item=OfficeBlindShutter
 Switch  item=OfficeBlindShutterTilt
 ```
@@ -158,7 +158,7 @@ Sample rule file
 This example moves the blind of the office up as the sun passed 110 azimuth (so the sun is no longer shining
 directly into the office).
 
-```
+```java
 rule "OneSide up"
 when
     Item Azimuth changed
